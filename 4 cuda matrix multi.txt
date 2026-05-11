@@ -1,0 +1,180 @@
+#include <stdio.h>
+#include <cuda.h>
+
+#define N 2
+
+__global__ void matrixMul(int *A, int *B, int *C)
+{
+    int row = threadIdx.y;
+    int col = threadIdx.x;
+
+    int sum = 0;
+
+    for(int k = 0; k < N; k++)
+    {
+        sum += A[row * N + k] * B[k * N + col];
+    }
+
+    C[row * N + col] = sum;
+}
+
+int main()
+{
+    int size = N * N * sizeof(int);
+
+    int h_A[N][N] = {{1, 2}, {3, 4}};
+    int h_B[N][N] = {{5, 6}, {7, 8}};
+    int h_C[N][N];
+
+    int *d_A, *d_B, *d_C;
+
+    cudaMalloc((void**)&d_A, size);
+    cudaMalloc((void**)&d_B, size);
+    cudaMalloc((void**)&d_C, size);
+
+    cudaMemcpy(d_A, h_A, size, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_B, h_B, size, cudaMemcpyHostToDevice);
+
+    dim3 threadsPerBlock(N, N);
+
+    matrixMul<<<1, threadsPerBlock>>>(d_A, d_B, d_C);
+
+    cudaMemcpy(h_C, d_C, size, cudaMemcpyDeviceToHost);
+
+    printf("Matrix Multiplication Result:\n");
+
+    for(int i = 0; i < N; i++)
+    {
+        for(int j = 0; j < N; j++)
+        {
+            printf("%d ", h_C[i][j]);
+        }
+        printf("\n");
+    }
+
+    cudaFree(d_A);
+    cudaFree(d_B);
+    cudaFree(d_C);
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+#include <cuda.h>
+CUDA programming साठी library include केली आहे.
+🔷 #define N 2
+Matrix size 2x2 define केला आहे.
+🔷 global void matrixMul(...)
+GPU kernel function आहे जो matrix multiplication करतो.
+🔷 int row = threadIdx.y;
+प्रत्येक thread साठी row index मिळतो.
+🔷 int col = threadIdx.x;
+प्रत्येक thread साठी column index मिळतो.
+🔷 int sum = 0;
+प्रत्येक element साठी result store करण्यासाठी variable.
+🔷 for loop (k = 0 to N)
+matrix multiplication formula लागू करतो:
+A row × B column multiplication
+🔷 C[row * N + col] = sum;
+computed result C matrix मध्ये store करतो.
+🔷 main() function
+🔷 Matrix initialization
+h_A = 2x2 matrix
+h_B = 2x2 matrix
+h_C = result matrix
+🔷 cudaMalloc()
+GPU memory allocate करतो for A, B, C matrices.
+🔷 cudaMemcpy (Host → Device)
+CPU matrices GPU मध्ये copy करतो.
+🔷 dim3 threadsPerBlock(N, N)
+2D threads create करतो (2x2 threads).
+🔷 Kernel launch
+matrixMul<<<1, threadsPerBlock>>>
+प्रत्येक thread एक element compute करतो.
+🔷 cudaMemcpy (Device → Host)
+Result GPU मधून CPU मध्ये आणतो.
+🔷 printf loop
+Result matrix print करतो.
+🔷 cudaFree()
+GPU memory free करतो.
+
+
+
+
+What is CUDA?
+
+Answer: CUDA is a parallel computing platform by NVIDIA used to run programs on GPU.
+
+2. What is matrix multiplication?
+
+Answer: It is the process of multiplying two matrices to produce a third matrix.
+
+3. What is a CUDA kernel?
+
+Answer: A kernel is a function that runs on GPU in parallel using multiple threads.
+
+4. What does __global__ mean?
+
+Answer: It means the function runs on GPU and is called from CPU.
+
+5. Why is GPU used in this program?
+
+Answer: To perform matrix multiplication in parallel for faster computation.
+
+6. What is threadIdx.x and threadIdx.y?
+
+Answer: They represent thread positions in 2D grid (row and column index).
+
+7. What is the role of dim3 threadsPerBlock(N, N)?
+
+Answer: It creates a 2D block of threads for matrix elements.
+
+8. What is cudaMalloc() used for?
+
+Answer: It allocates memory on GPU (device memory).
+
+9. What is cudaMemcpy() used for?
+
+Answer: It transfers data between CPU (host) and GPU (device).
+
+10. Why do we use loop in kernel?
+
+Answer: To calculate dot product of row and column for matrix multiplication.
+
+11. What is the advantage of GPU matrix multiplication?
+
+Answer: It performs multiple computations simultaneously, making it faster than CPU.
+
+12. What is cudaFree() used for?
+
+Answer: It frees GPU memory after execution.
+*/

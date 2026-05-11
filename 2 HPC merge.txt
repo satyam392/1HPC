@@ -1,0 +1,176 @@
+import time
+from multiprocessing.pool import ThreadPool
+
+def merge(arr, left, mid, right):
+    L = arr[left:mid + 1]
+    R = arr[mid + 1:right + 1]
+
+    i = j = 0
+    k = left
+
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]:
+            arr[k] = L[i]
+            i += 1
+        else:
+            arr[k] = R[j]
+            j += 1
+        k += 1
+
+    while i < len(L):
+        arr[k] = L[i]
+        i += 1
+        k += 1
+
+    while j < len(R):
+        arr[k] = R[j]
+        j += 1
+        k += 1
+
+def merge_sort_sequential(arr, left, right):
+    if left < right:
+        mid = (left + right) // 2
+
+        merge_sort_sequential(arr, left, mid)
+        merge_sort_sequential(arr, mid + 1, right)
+
+        merge(arr, left, mid, right)
+
+def merge_sort_parallel(arr, left, right):
+    if left < right:
+        mid = (left + right) // 2
+
+        pool = ThreadPool(2)
+
+        pool.apply_async(merge_sort_parallel, (arr, left, mid))
+        pool.apply_async(merge_sort_parallel, (arr, mid + 1, right))
+
+        pool.close()
+        pool.join()
+
+        merge(arr, left, mid, right)
+
+arr1 = [64, 34, 25, 12, 22, 11, 90]
+arr2 = arr1.copy()
+
+start = time.time()
+merge_sort_sequential(arr1, 0, len(arr1) - 1)
+end = time.time()
+
+print("Sequential Merge Sort:", arr1)
+print("Time:", end - start)
+
+start = time.time()
+merge_sort_parallel(arr2, 0, len(arr2) - 1)
+end = time.time()
+
+print("Parallel Merge Sort:", arr2)
+print("Time:", end - start)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+import time
+Execution time measure करण्यासाठी वापरले आहे.
+🔷 ThreadPool import
+Parallel processing साठी threads तयार करतो.
+🔷 merge() function
+दोन sorted subarrays merge करून एक sorted array बनवतो.
+🔷 merge_sort_sequential()
+Normal recursive merge sort आहे (no parallelism).
+Array ला divide करून sort + merge करतो.
+🔷 merge_sort_parallel()
+Merge sort parallel threads वापरून चालतो.
+Array ला दोन भागात divide करतो.
+दोन halves parallel sort करतो using ThreadPool.
+नंतर merge करतो.
+🔷 ThreadPool(2)
+2 threads create करून दोन recursive calls parallel चालवतो.
+🔷 apply_async()
+Function asynchronously (background) run करतो.
+🔷 close() + join()
+Threads finish होईपर्यंत wait करतो आणि pool बंद करतो.
+🔷 arr1 & arr2
+arr1 → sequential sort साठी
+arr2 → parallel sort साठी copy
+🔷 time measurement
+start = time.time() → start time
+end = time.time() → end time
+Execution time calculate करतो
+🔷 Output part
+Sequential sorted array + time print
+Parallel sorted array + time print
+
+
+
+
+
+
+
+
+What is Merge Sort?
+
+Answer: It is a divide and conquer sorting algorithm that divides array and merges sorted parts.
+
+2. What is the idea of divide and conquer?
+
+Answer: It divides the problem into smaller parts, solves them, and combines the results.
+
+3. What does merge() function do?
+
+Answer: It merges two sorted subarrays into one sorted array.
+
+4. What is sequential merge sort?
+
+Answer: It is normal recursive merge sort without parallel execution.
+
+5. What is parallel merge sort?
+
+Answer: It uses multiple threads to sort subarrays simultaneously.
+
+6. Why ThreadPool is used here?
+
+Answer: To execute recursive sorting tasks in parallel.
+
+7. What is apply_async()?
+
+Answer: It runs functions asynchronously using threads.
+
+8. What is the role of join()?
+
+Answer: It waits for all threads to complete execution.
+
+9. Why time module is used?
+
+Answer: To measure execution time of both sorting methods.
+
+10. Which is faster: sequential or parallel merge sort?
+
+Answer: Parallel merge sort is usually faster for large datasets.
+"""

@@ -1,0 +1,134 @@
+import time
+from multiprocessing.pool import ThreadPool
+
+def bubble_sort_sequential(arr):
+    n = len(arr)
+
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+def bubble_sort_parallel(arr):
+    n = len(arr)
+
+    for i in range(n):
+
+        def compare_swap(j):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+        indices = range(i % 2, n - 1, 2)
+
+        pool = ThreadPool(4)
+        pool.map(compare_swap, indices)
+        pool.close()
+        pool.join()
+
+arr1 = [64, 34, 25, 12, 22, 11, 90]
+arr2 = arr1.copy()
+
+start = time.time()
+bubble_sort_sequential(arr1)
+end = time.time()
+
+print("Sequential Bubble Sort:", arr1)
+print("Time:", end - start)
+
+start = time.time()
+bubble_sort_parallel(arr2)
+end = time.time()
+
+print("Parallel Bubble Sort:", arr2)
+print("Time:", end - start)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+Code Explanation (In Short, 1-line each)
+from multiprocessing.pool import ThreadPool → ThreadPool import करतो for parallel processing.
+arr = [10, 20, 30, 40, 50] → integer elements असलेला array define केला आहे.
+🔷 parallel_sum(arr)
+ThreadPool(4) → 4 threads create करतो.
+pool.map(lambda x: x, arr) → array elements parallel process करतो (same values return करतो).
+sum(...) → सर्व elements add करून sum काढतो.
+close() + join() → threads properly close करतो.
+🔷 parallel_min(arr)
+ThreadPool वापरून array elements process करतो.
+min() → smallest element find करतो.
+🔷 parallel_max(arr)
+ThreadPool वापरून elements process करतो.
+max() → largest element find करतो.
+🔷 Final Calculations
+total → array sum store करतो.
+minimum → smallest value store करतो.
+maximum → largest value store करतो.
+average = total / len(arr) → average calculate करतो.
+🔷 Output Print
+array आणि त्याचे sum, min, max, average display करतो.
+
+
+
+
+What is ThreadPool?
+
+Answer: It is a group of worker threads used to execute tasks in parallel.
+
+2. Why ThreadPool is used in this program?
+
+Answer: To process array elements concurrently and improve performance.
+
+3. What does pool.map() do?
+
+Answer: It applies a function to all elements of an iterable in parallel.
+
+4. What is the purpose of close()?
+
+Answer: It stops the pool from accepting new tasks.
+
+5. What is the purpose of join()?
+
+Answer: It waits for all threads to finish execution.
+
+6. What does parallel_sum() do?
+
+Answer: It calculates the sum of array elements using parallel processing.
+
+7. What does parallel_min() do?
+
+Answer: It finds the minimum element in the array.
+
+8. What does parallel_max() do?
+
+Answer: It finds the maximum element in the array.
+
+9. What is lambda function used here?
+
+Answer: It is used as a simple function to return each element.
+
+10. What is the final output of the program?
+
+Answer: It prints sum, minimum, maximum, and average of the array.
+"""

@@ -1,0 +1,161 @@
+#include <stdio.h>
+#include <cuda.h>
+
+__global__ void vectorAdd(int *A, int *B, int *C, int n)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if(i < n)
+    {
+        C[i] = A[i] + B[i];
+    }
+}
+
+int main()
+{
+    int n = 5;
+    int size = n * sizeof(int);
+
+    int h_A[] = {1, 2, 3, 4, 5};
+    int h_B[] = {10, 20, 30, 40, 50};
+    int h_C[5];
+
+    int *d_A, *d_B, *d_C;
+
+    cudaMalloc((void**)&d_A, size);
+    cudaMalloc((void**)&d_B, size);
+    cudaMalloc((void**)&d_C, size);
+
+    cudaMemcpy(d_A, h_A, size, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_B, h_B, size, cudaMemcpyHostToDevice);
+
+    vectorAdd<<<1, n>>>(d_A, d_B, d_C, n);
+
+    cudaMemcpy(h_C, d_C, size, cudaMemcpyDeviceToHost);
+
+    printf("Vector Addition Result:\n");
+
+    for(int i = 0; i < n; i++)
+    {
+        printf("%d ", h_C[i]);
+    }
+
+    cudaFree(d_A);
+    cudaFree(d_B);
+    cudaFree(d_C);
+
+    return 0;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/*
+#include <cuda.h>
+CUDA functions वापरण्यासाठी library include केली आहे.
+🔷 global void vectorAdd(...)
+GPU वर चालणारा kernel function आहे.
+दोन vectors A आणि B add करून C मध्ये store करतो.
+🔷 int i = blockIdx.x * blockDim.x + threadIdx.x;
+प्रत्येक thread साठी unique index काढतो.
+🔷 if(i < n)
+array bounds check करतो (overflow avoid करतो).
+🔷 C[i] = A[i] + B[i];
+प्रत्येक element-wise addition करतो.
+🔷 main() function
+🔷 Array initialization
+h_A आणि h_B → host (CPU) arrays
+h_C → result array
+🔷 cudaMalloc()
+GPU memory (device memory) allocate करतो:
+d_A, d_B, d_C
+🔷 cudaMemcpy (Host → Device)
+CPU data GPU मध्ये transfer करतो.
+🔷 Kernel launch
+vectorAdd<<<1, n>>>
+1 block आणि n threads वापरून parallel execution होतो.
+🔷 cudaMemcpy (Device → Host)
+GPU result पुन्हा CPU मध्ये आणतो.
+🔷 printf loop
+result array print करतो.
+🔷 cudaFree()
+GPU memory free करतो (cleanup).
+
+
+
+
+
+
+What is CUDA?
+
+Answer: CUDA (Compute Unified Device Architecture) is a parallel computing platform by NVIDIA for GPU programming.
+
+2. What is a kernel in CUDA?
+
+Answer: A kernel is a function that runs on GPU and is executed by multiple threads in parallel.
+
+3. What does __global__ mean?
+
+Answer: It indicates that the function runs on GPU and is called from CPU.
+
+4. What is vector addition?
+
+Answer: It is element-wise addition of two arrays (A + B = C).
+
+5. What is cudaMalloc() used for?
+
+Answer: It allocates memory on the GPU (device memory).
+
+6. What is cudaMemcpy() used for?
+
+Answer: It transfers data between host (CPU) and device (GPU).
+
+7. What does blockIdx.x and threadIdx.x mean?
+
+Answer: They are used to identify thread position in GPU execution.
+
+8. Why do we use if(i < n)?
+
+Answer: To prevent accessing array out of bounds.
+
+9. What is <<<1, n>>> in kernel launch?
+
+Answer: It means 1 block with n threads executing in parallel.
+
+10. What is the role of GPU in this program?
+
+Answer: GPU performs parallel addition of array elements.
+
+11. What is cudaFree() used for?
+
+Answer: It frees allocated memory on GPU.
+
+12. CPU vs GPU difference in this program?
+
+Answer: CPU controls execution, GPU performs parallel computation.
+*/

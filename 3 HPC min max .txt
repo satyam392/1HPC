@@ -1,0 +1,134 @@
+from multiprocessing.pool import ThreadPool
+
+arr = [10, 20, 30, 40, 50]
+
+def parallel_sum(arr):
+    pool = ThreadPool(4)
+    result = sum(pool.map(lambda x: x, arr))
+    pool.close()
+    pool.join()
+    return result
+
+def parallel_min(arr):
+    pool = ThreadPool(4)
+    result = min(pool.map(lambda x: x, arr))
+    pool.close()
+    pool.join()
+    return result
+
+def parallel_max(arr):
+    pool = ThreadPool(4)
+    result = max(pool.map(lambda x: x, arr))
+    pool.close()
+    pool.join()
+    return result
+
+total = parallel_sum(arr)
+minimum = parallel_min(arr)
+maximum = parallel_max(arr)
+average = total / len(arr)
+
+print("Array:", arr)
+print("Sum:", total)
+print("Minimum:", minimum)
+print("Maximum:", maximum)
+print("Average:", average)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+"""
+Code Explanation (In Short, 1-line each)
+🔷 import ThreadPool
+Parallel processing साठी multiple threads create करण्यासाठी वापरतो.
+🔷 arr = [10, 20, 30, 40, 50]
+Input array ज्यावर operations perform होणार आहेत.
+🔷 parallel_sum(arr)
+ThreadPool(4) वापरून array elements parallel process करतो.
+map() प्रत्येक element process करतो.
+sum() सर्व elements add करून total sum देतो.
+close() + join() threads properly finish करतो.
+🔷 parallel_min(arr)
+ThreadPool वापरून elements process करतो.
+min() सर्वात लहान value शोधतो.
+🔷 parallel_max(arr)
+ThreadPool वापरून elements process करतो.
+max() सर्वात मोठी value शोधतो.
+🔷 total, minimum, maximum
+total → sum store करतो
+minimum → smallest value store करतो
+maximum → largest value store करतो
+🔷 average calculation
+average = total / len(arr) → mean value calculate करतो.
+🔷 print statements
+array आणि त्याचे sum, min, max, average display करतो.
+
+
+
+
+
+
+
+What is ThreadPool?
+
+Answer: It is a group of threads used to execute tasks in parallel.
+
+2. Why is ThreadPool used in this program?
+
+Answer: To process array elements concurrently and improve performance.
+
+3. What does pool.map() do?
+
+Answer: It applies a function to all elements of the array in parallel.
+
+4. What is the purpose of close()?
+
+Answer: It stops the pool from accepting new tasks.
+
+5. What is the purpose of join()?
+
+Answer: It waits for all threads to finish execution.
+
+6. What does parallel_sum() do?
+
+Answer: It calculates the sum of all array elements.
+
+7. What does parallel_min() do?
+
+Answer: It finds the smallest element in the array.
+
+8. What does parallel_max() do?
+
+Answer: It finds the largest element in the array.
+
+9. What is lambda function used for here?
+
+Answer: It returns each element as it is for processing.
+
+10. What is the final output of the program?
+
+Answer: It prints sum, minimum, maximum, and average of the array.
+"""
